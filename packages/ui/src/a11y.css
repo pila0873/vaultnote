@@ -1,0 +1,261 @@
+/*
+ * Accessibility fixes that sit on top of shell.css without editing it.
+ * Owned by a11y-agent.
+ */
+
+/* shell.css suppresses the input outline; restore a strong ring on the field. */
+.app .topbar-search:focus-within,
+.app .search-field:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-color: var(--color-focus);
+}
+
+/* ───────────────────────────── tabs ───────────────────────────── */
+
+/*
+ * Tablist содержит только role=tab, крестики — отдельный слой вне
+ * tablist (иначе aria-required-children). Оба слоя прозрачны для
+ * раскладки (display: contents) и живут в одном гриде, поэтому крестик
+ * всегда стоит на своём табе, без измерений в JS.
+ */
+.tabs-strip {
+  --strip-h: 35px;
+  --tab-close-size: 24px;
+  display: grid;
+  grid-template-rows: 1fr 0;
+  grid-auto-columns: max-content;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  column-gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tabs-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-strip .tabs[role='tablist'],
+.tabs-strip .tabs-closes {
+  display: contents;
+}
+
+.tabs-strip .tab {
+  grid-row: 1;
+  min-width: 0;
+  padding-right: 30px;
+  border-bottom: 2px solid transparent;
+}
+
+.tabs-strip .tab.is-active {
+  border-bottom-color: var(--accent);
+}
+
+.tabs-strip .tab-close {
+  grid-row: 2;
+  align-self: start;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-close-size);
+  height: var(--tab-close-size);
+  margin-right: 3px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-faint);
+  opacity: 0;
+  transform: translateY(calc(-1 * (var(--strip-h) + var(--tab-close-size)) / 2));
+  transition: opacity 100ms ease, background 100ms ease;
+}
+
+.tabs-strip:hover .tab-close,
+.tabs-strip .tab-close.is-active {
+  opacity: 1;
+}
+
+.tabs-strip .tab-close:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+/* Тач-устройства: hover нет, поэтому крестик активной вкладки виден всегда. */
+@media (hover: none) {
+  .tabs-strip .tab-close.is-active {
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 900px) {
+  .tabs-strip {
+    --strip-h: 40px;
+  }
+}
+
+.tabs-overflow-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.tabs-overflow {
+  height: 24px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tabs-overflow:hover,
+.tabs-overflow.is-open {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.tabs-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 70;
+  width: 250px;
+  max-height: 60vh;
+  padding: 4px;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.tabs-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.tabs-menu-item:hover:not(:disabled),
+.tabs-menu-item:focus-visible {
+  background: var(--bg-hover);
+}
+
+.tabs-menu-item.is-active {
+  color: var(--color-accent);
+}
+
+.tabs-menu-item:disabled {
+  color: var(--text-faint);
+}
+
+.tabs-menu-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+/* ───────────────────────────── editor ───────────────────────────── */
+
+/* .cm-scroller стал tabbable — кольцо должно читаться на фоне текста. */
+.cm-scroller:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ───────────────────────────── toast ───────────────────────────── */
+
+/* Toast severity: border and dot carry the state, text stays readable. */
+.toast-pill.toast-info {
+  border-color: var(--color-border-strong, var(--color-border));
+}
+
+.toast-pill.toast-success {
+  border-color: var(--color-accent);
+}
+
+.toast-pill.toast-error {
+  border-color: var(--color-danger);
+}
+
+.toast-pill.toast-info .toast-dot {
+  background: var(--color-text-muted);
+}
+
+.toast-pill.toast-success .toast-dot {
+  background: var(--color-accent);
+}
+
+.toast-pill.toast-error .toast-dot {
+  background: var(--color-danger);
+}
+
+.toast-action {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* ───────────────────────────── dialogs ───────────────────────────── */
+
+.modal,
+.shell-dialog {
+  max-height: calc(100dvh - 32px);
+}
+
+.modal:focus-visible,
+.shell-dialog:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.modal .icon-button:focus-visible,
+.shell-dialog button:focus-visible,
+.tabs-menu-item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* ───────────────────────────── utilities ───────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

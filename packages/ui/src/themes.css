@@ -1,0 +1,185 @@
+/*
+ * vaultnote: семантические токены темы.
+ * Источник значений: Палитра.md (7 пресетов, HEX не менять).
+ * Компоненты используют только --color-*; старые --bg/--text/--accent
+ * объявлены алиасами в styles.css и переопределять их здесь нельзя.
+ *
+ * Дефолт: field-log. :root без атрибута и html[data-theme="dark"] получают
+ * тот же набор, поэтому первый рендер не мигает в чужую палитру.
+ */
+
+:root,
+[data-theme='field-log'] {
+  color-scheme: dark;
+
+  --color-app-bg: #081919;
+  --color-sidebar-bg: #16191e;
+  --color-panel-bg: #223330;
+  --color-panel-raised: #194135;
+  --color-editor-bg: #081919;
+
+  --color-text: #e6e4dc;
+  --color-text-muted: #a7b0a6;
+  --color-text-subtle: #837f78;
+
+  --color-border: #4d524b;
+
+  --color-accent: #75b69a;
+  --color-accent-hover: #8bc8aa;
+  --color-accent-soft: #163f35;
+  --color-on-accent: #081919;
+  --color-accent-strong: #f25623;
+  --color-secondary: #104837;
+  --color-danger: #ce1a1e;
+  --color-focus: #75b69a;
+}
+
+[data-theme='carbon-copy'] {
+  color-scheme: light;
+
+  --color-app-bg: #dcd6c9;
+  --color-sidebar-bg: #d0cbbf;
+  --color-panel-bg: #e5ded0;
+  --color-panel-raised: #eee9de;
+  --color-editor-bg: #eee9de;
+
+  --color-text: #25231f;
+  --color-text-muted: #69645c;
+  --color-text-subtle: #837f78;
+
+  --color-border: #b8b0a3;
+
+  --color-accent: #65060e;
+  --color-accent-hover: #7a1018;
+  --color-accent-soft: #d8d0c2;
+  --color-on-accent: #eee9de;
+  --color-accent-strong: #ce1a1e;
+  --color-secondary: #104837;
+  --color-danger: #a50f19;
+  --color-focus: #65060e;
+}
+
+[data-theme='black-stallion'] {
+  color-scheme: dark;
+
+  --color-app-bg: #081919;
+  --color-sidebar-bg: #081919;
+  --color-panel-bg: #16191e;
+  --color-panel-raised: #223330;
+  --color-editor-bg: #16191e;
+
+  --color-text: #e6e4dc;
+  --color-text-muted: #a7b0a6;
+  --color-text-subtle: #837f78;
+
+  --color-border: #4d524b;
+
+  --color-accent: #104837;
+  --color-accent-hover: #194135;
+  --color-accent-soft: #163f35;
+  --color-on-accent: #e6e4dc;
+  --color-accent-strong: #837f78;
+  --color-secondary: #223330;
+  --color-danger: #ce1a1e;
+  --color-focus: #837f78;
+}
+
+[data-theme='blood-god'] {
+  color-scheme: dark;
+
+  --color-app-bg: #16191e;
+  --color-sidebar-bg: #081919;
+  --color-panel-bg: #223330;
+  --color-panel-raised: #4d524b;
+  --color-editor-bg: #16191e;
+
+  --color-text: #e6e4dc;
+  --color-text-muted: #a7b0a6;
+  --color-text-subtle: #837f78;
+
+  --color-border: #4d524b;
+
+  --color-accent: #65060e;
+  --color-accent-hover: #7a1018;
+  --color-accent-soft: #3a171c;
+  --color-on-accent: #ffffff;
+  --color-accent-strong: #ce1a1e;
+  --color-secondary: #837f78;
+  --color-danger: #ce1a1e;
+  --color-focus: #ce1a1e;
+}
+
+[data-theme='industrial-signal'] {
+  color-scheme: dark;
+
+  --color-app-bg: #171717;
+  --color-sidebar-bg: #171717;
+  --color-panel-bg: #292929;
+  --color-panel-raised: #4d4d4d;
+  --color-editor-bg: #171717;
+
+  --color-text: #f0eee9;
+  --color-text-muted: #c0c0c0;
+  --color-text-subtle: #929292;
+
+  --color-border: #4d4d4d;
+
+  --color-accent: #f25623;
+  --color-accent-hover: #ff7042;
+  --color-accent-soft: #43251b;
+  --color-on-accent: #171717;
+  --color-accent-strong: #f25623;
+  --color-secondary: #c0c0c0;
+  --color-danger: #ce1a1e;
+  --color-focus: #f25623;
+}
+
+[data-theme='forest-concrete'] {
+  color-scheme: dark;
+
+  --color-app-bg: #16191e;
+  --color-sidebar-bg: #081919;
+  --color-panel-bg: #223330;
+  --color-panel-raised: #194135;
+  --color-editor-bg: #16191e;
+
+  --color-text: #e6e4dc;
+  --color-text-muted: #a7b0a6;
+  --color-text-subtle: #837f78;
+
+  --color-border: #4d524b;
+
+  --color-accent: #75b69a;
+  --color-accent-hover: #8bc8aa;
+  --color-accent-soft: #194135;
+  --color-on-accent: #081919;
+  --color-accent-strong: #837f78;
+  --color-secondary: #104837;
+  --color-danger: #ce1a1e;
+  --color-focus: #75b69a;
+}
+
+[data-theme='crimson-forest'] {
+  color-scheme: dark;
+
+  --color-app-bg: #081919;
+  --color-sidebar-bg: #16191e;
+  --color-panel-bg: #223330;
+  --color-panel-raised: #163f35;
+  --color-editor-bg: #081919;
+
+  --color-text: #e6e4dc;
+  --color-text-muted: #a7b0a6;
+  --color-text-subtle: #837f78;
+
+  --color-border: #4d524b;
+
+  --color-accent: #65060e;
+  --color-accent-hover: #7a1018;
+  --color-accent-soft: #3a171c;
+  --color-on-accent: #ffffff;
+  --color-accent-strong: #ce1a1e;
+  --color-secondary: #75b69a;
+  --color-danger: #ce1a1e;
+  --color-focus: #75b69a;
+}

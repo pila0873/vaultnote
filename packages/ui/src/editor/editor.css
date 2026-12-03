@@ -1,0 +1,665 @@
+/* Тулбар редактора и разметка Markdown, которой нет в styles.css:
+   подсветка ==текст==, списки задач, callout-блоки. Только семантические
+   токены; второй аргумент var() держит прежнюю тему до themes.css. */
+
+/* ───────────────────────────── toolbar ───────────────────────────── */
+
+.editor-pane.with-toolbar {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.editor-pane.with-toolbar .editor-toolbar {
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+
+.editor-pane.with-toolbar .editor-column,
+.editor-pane.with-toolbar .preview-column {
+  grid-row: 2;
+}
+
+.editor-pane.with-toolbar .editor-divider {
+  grid-row: 2;
+}
+
+.editor-pane.with-toolbar .status-bar {
+  grid-row: 3;
+}
+
+/* Тулбар сам решает, что показать: измеряет ширину и уводит лишнее в «…».
+   Горизонтального скролла нет ни при какой ширине. */
+.editor-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 0 8px;
+  overflow: visible;
+  background: var(--color-panel-bg, var(--bg-panel));
+  border-bottom: 1px solid var(--color-border, var(--border));
+}
+
+.editor-toolbar.is-wrapped {
+  height: auto;
+  min-height: 38px;
+  padding: 4px 8px;
+}
+
+.tb-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.editor-toolbar.is-wrapped .tb-row {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 2px;
+  height: auto;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.tb-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--color-border, var(--border));
+}
+
+/* Мерная линейка: та же вёрстка в абсолютном слое, не видна и не ловит клики.
+   Нужна, чтобы получить ширину групп до решения о скрытии. */
+.tb-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 0;
+  gap: 2px;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tb-overflow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+
+.tb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tb-button:hover:not(:disabled) {
+  background: var(--color-panel-raised, var(--bg-hover));
+  color: var(--color-text, var(--text));
+}
+
+.tb-button:active:not(:disabled) {
+  background: var(--color-accent-soft, var(--bg-active));
+  color: var(--color-text, var(--text));
+}
+
+.tb-button[aria-pressed='true'] {
+  background: var(--color-accent-soft, var(--accent-soft));
+  border-color: var(--color-accent, var(--accent));
+  color: var(--color-accent, var(--accent-strong));
+}
+
+.tb-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tb-button:focus-visible,
+.tb-select:focus-visible {
+  outline: 2px solid var(--color-focus, var(--accent));
+  outline-offset: -1px;
+}
+
+.tb-overflow-button[aria-expanded='true'] {
+  background: var(--color-panel-raised, var(--bg-hover));
+  color: var(--color-text, var(--text));
+}
+
+.tb-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.tb-bold {
+  font-weight: 700;
+}
+
+.tb-italic {
+  font-style: italic;
+}
+
+.tb-strike {
+  text-decoration: line-through;
+}
+
+.tb-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tb-mark {
+  background: var(--color-accent-soft, var(--accent-soft));
+  color: var(--color-text, var(--text));
+}
+
+.tb-clear {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.tb-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tb-rule {
+  display: block;
+  width: 13px;
+  height: 1px;
+  background: currentColor;
+}
+
+.tb-select {
+  height: 26px;
+  max-width: 92px;
+  padding: 0 4px;
+  border: 1px solid var(--color-border, var(--border));
+  border-radius: 4px;
+  background: var(--color-app-bg, var(--bg-input));
+  color: var(--color-text, var(--text));
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tb-select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ─────────────────────────── overflow menu ───────────────────────── */
+
+.tb-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 8px;
+  z-index: 40;
+  min-width: 244px;
+  max-height: min(360px, 70vh);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--color-panel-bg, var(--bg-panel));
+  border: 1px solid var(--color-border, var(--border));
+  border-radius: 6px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--overlay) 45%, transparent);
+}
+
+.tb-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text, var(--text));
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tb-menu-item:hover:not(:disabled),
+.tb-menu-item:focus-visible {
+  background: var(--color-panel-raised, var(--bg-hover));
+}
+
+.tb-menu-item:focus-visible {
+  outline: 2px solid var(--color-focus, var(--accent));
+  outline-offset: -2px;
+}
+
+.tb-menu-item[aria-current='true'] {
+  color: var(--color-accent, var(--accent-strong));
+}
+
+.tb-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tb-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tb-menu-item:hover:not(:disabled) .tb-menu-icon {
+  color: inherit;
+}
+
+.tb-menu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ────────────────────── split divider ────────────────────── */
+
+.editor-pane.mode-split {
+  grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr);
+}
+
+/* Колонки уезжают на одну вправо: между ними стоит разделитель. */
+.editor-pane.mode-split .editor-column {
+  grid-column: 1;
+}
+
+.editor-pane.mode-split .preview-column {
+  grid-column: 3;
+}
+
+.editor-divider {
+  position: relative;
+  grid-column: 2;
+  width: 8px;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.editor-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--color-border, var(--border));
+  transition: background 120ms ease;
+}
+
+.editor-divider:hover::before,
+.editor-divider:focus-visible::before,
+.editor-divider[data-dragging='true']::before {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-accent, var(--accent));
+}
+
+.editor-divider:focus-visible {
+  outline: 2px solid var(--color-focus, var(--accent));
+  outline-offset: -2px;
+}
+
+.editor-pane.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+@media (min-width: 901px) {
+  .editor-pane.mode-split .editor-column {
+    border-right: none;
+  }
+}
+
+/* ────────────────────── workspace / fullscreen ────────────────────── */
+
+.editor-pane.mode-split.is-expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor-pane.is-expanded .editor-divider {
+  display: none;
+}
+
+.editor-pane.is-expanded .preview-column {
+  display: none;
+}
+
+.editor-pane.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-app-bg, var(--bg));
+}
+
+/* ───────────────────────── preview extensions ────────────────────── */
+
+.preview-column {
+  container-type: inline-size;
+}
+
+.markdown-body mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--color-accent-soft, var(--accent-soft));
+  color: inherit;
+}
+
+.markdown-body .task-list {
+  padding-left: 0.4em;
+  list-style: none;
+}
+
+.markdown-body .task-list-item {
+  list-style: none;
+}
+
+.markdown-body .task-list-item input[type='checkbox'] {
+  margin: 0 6px 0 0;
+  vertical-align: -1px;
+  accent-color: var(--color-accent, var(--accent));
+}
+
+.markdown-body .callout {
+  margin: 1em 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border, var(--border));
+  border-left-width: 3px;
+  border-radius: 6px;
+  background: var(--color-panel-raised, var(--bg-elevated));
+}
+
+.markdown-body .callout-title {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.markdown-body .callout > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body .callout-note,
+.markdown-body .callout-info,
+.markdown-body .callout-tip {
+  border-left-color: var(--color-accent, var(--accent));
+}
+
+.markdown-body .callout-warning,
+.markdown-body .callout-caution {
+  border-left-color: var(--color-accent-strong, var(--accent-strong));
+}
+
+.markdown-body .callout-danger,
+.markdown-body .callout-important {
+  border-left-color: var(--color-danger, var(--danger));
+}
+
+/* ───────────────────────── preview typography ─────────────────────── */
+
+/* Заголовки не должны висеть одним словом на третьей строке: балансируем
+   строки и ужимаем кегль по ширине самой панели, а не окна. */
+.preview-column .markdown-body h1,
+.preview-column .markdown-body h2,
+.preview-column .markdown-body h3 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.preview-column .markdown-body h1 {
+  font-size: clamp(1.375rem, 0.9rem + 1.7cqw, 1.95em);
+}
+
+.preview-column .markdown-body h2 {
+  font-size: clamp(1.125rem, 0.85rem + 1.1cqw, 1.45em);
+}
+
+/* Код и таблицы скроллятся внутри панели и не растягивают грид. */
+.preview-column .markdown-body pre {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.preview-column .markdown-body table {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.preview-column .markdown-body img,
+.preview-column .markdown-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.preview-column .markdown-body p,
+.preview-column .markdown-body li,
+.preview-column .markdown-body td,
+.preview-column .markdown-body a {
+  overflow-wrap: break-word;
+}
+
+/* Совсем узкий сплит: поля панели ужимаются, заголовок не рвётся по слогам
+   и не уходит в три строки. */
+@container (max-width: 420px) {
+  .preview-column .preview {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@container (max-width: 340px) {
+  .preview-column .markdown-body h1 {
+    font-size: 1.25rem;
+    padding-bottom: 0.24em;
+  }
+
+  .preview-column .markdown-body h2 {
+    font-size: 1.05rem;
+  }
+
+  .preview-column .markdown-body h3 {
+    font-size: 0.98rem;
+  }
+
+  .preview-column .markdown-body .callout {
+    padding: 8px 10px;
+  }
+}
+
+@container (max-width: 260px) {
+  .preview-column .preview {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .preview-column .markdown-body h1 {
+    font-size: 1.15rem;
+  }
+
+  .preview-column .markdown-body h2 {
+    font-size: 1rem;
+  }
+}
+
+/* На узком экране split складывается в две строки под тулбаром. */
+@media (max-width: 900px) {
+  .editor-pane.mode-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-pane.mode-split .editor-column {
+    grid-column: 1;
+  }
+
+  .editor-pane.mode-split .preview-column {
+    grid-column: 1;
+  }
+
+  .editor-divider {
+    display: none;
+  }
+
+  .editor-pane.with-toolbar.mode-split {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .editor-pane.with-toolbar.mode-split .preview-column {
+    grid-row: 3;
+  }
+
+  .editor-pane.with-toolbar.mode-split .status-bar {
+    grid-row: 4;
+  }
+
+  .editor-pane.with-toolbar.mode-split.is-expanded {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .editor-pane.with-toolbar.mode-split.is-expanded .status-bar {
+    grid-row: 3;
+  }
+}
+
+/* ───────────────────── wikilink autocomplete ──────────────────────── */
+
+.editor-host .cm-tooltip {
+  border: 1px solid var(--color-border, var(--border));
+  border-radius: 6px;
+  background: var(--color-panel-bg, var(--bg-panel));
+  color: var(--color-text, var(--text));
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--overlay) 45%, transparent);
+}
+
+.editor-host .cm-tooltip-autocomplete > ul {
+  max-height: 260px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.editor-host .cm-tooltip-autocomplete > ul > li {
+  padding: 3px 8px;
+}
+
+.editor-host .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--color-accent-soft, var(--accent-soft));
+  color: var(--color-text, var(--text));
+}
+
+.editor-host .cm-tooltip-autocomplete .cm-completionDetail {
+  margin-left: 10px;
+  color: var(--text-faint);
+  font-style: normal;
+}
+
+/* ───────────────────────────── mobile ───────────────────────────── */
+
+@media (max-width: 760px) {
+  .editor-toolbar {
+    padding: 0 4px;
+  }
+
+  .editor-toolbar.is-wrapped {
+    padding: 4px;
+  }
+
+  .tb-select {
+    max-width: 76px;
+  }
+}
+
+@media (pointer: coarse) {
+  .editor-toolbar {
+    height: auto;
+    min-height: 48px;
+  }
+
+  .tb-row {
+    row-gap: 4px;
+  }
+
+  .tb-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .tb-select {
+    height: 44px;
+  }
+
+  .tb-menu-item {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-button,
+  .tb-select,
+  .editor-divider::before {
+    transition: none;
+  }
+}

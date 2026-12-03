@@ -1,0 +1,27 @@
+{
+  "name": "vaultnote-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "vaultnote Android shell (Capacitor + Gradle). Dependencies are hoisted to the repo root.",
+  "scripts": {
+    "cap": "node ../../node_modules/@capacitor/cli/bin/capacitor",
+    "sync": "node ../../node_modules/@capacitor/cli/bin/capacitor sync android",
+    "copy": "node ../../node_modules/@capacitor/cli/bin/capacitor copy android",
+    "open": "node ../../node_modules/@capacitor/cli/bin/capacitor open android",
+    "build:debug": "cd android && gradlew.bat assembleDebug",
+    "install:debug": "adb -s R58NB3CSQNH install -r android/app/build/outputs/apk/debug/app-debug.apk",
+    "run": "adb -s R58NB3CSQNH shell am start -n app.vaultnote/.MainActivity"
+  },
+  "dependencies": {
+    "@capacitor-community/file-opener": "^8.0.1",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}

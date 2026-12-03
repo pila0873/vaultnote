@@ -1,0 +1,181 @@
+/* features/crypto — passphrase dialog.
+   Только семантические токены --color-*; fallback на старые алиасы, пока
+   themes.css не подключён. Радиусы по DESIGN: диалог 8, поле/кнопка 6.
+   Тень только у настоящего всплытия (диалог). */
+
+.vn-passphrase-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-backdrop, rgba(9, 11, 15, 0.56));
+}
+
+.vn-passphrase-dialog {
+  width: min(420px, 100%);
+  border: 1px solid var(--color-border, var(--border, #262b36));
+  border-radius: 8px;
+  background: var(--color-surface-raised, var(--color-surface, var(--bg-elevated, #191d24)));
+  color: var(--color-text, var(--text, #d5dae4));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.vn-passphrase-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border, var(--border, #262b36));
+}
+
+.vn-passphrase-glyph {
+  flex: 0 0 auto;
+  color: var(--color-accent, var(--accent, #7aa2f7));
+}
+
+.vn-passphrase-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.vn-passphrase-body {
+  padding: 16px;
+}
+
+.vn-passphrase-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.vn-passphrase-field {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.vn-passphrase-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong, var(--border-strong, #343b49));
+  border-radius: 6px;
+  background: var(--color-surface-sunken, var(--bg-input, #12151a));
+  color: var(--color-text, var(--text, #d5dae4));
+  font: inherit;
+  font-family: "Consolas", ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.vn-passphrase-input:focus-visible {
+  outline: 2px solid var(--color-accent, var(--accent, #7aa2f7));
+  outline-offset: 1px;
+  border-color: var(--color-accent, var(--accent, #7aa2f7));
+}
+
+.vn-passphrase-input[aria-invalid="true"] {
+  border-color: var(--color-danger, var(--danger, #f7768e));
+}
+
+.vn-passphrase-input:disabled {
+  opacity: 0.6;
+}
+
+.vn-passphrase-reveal {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border, var(--border, #262b36));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vn-passphrase-reveal:hover:not(:disabled) {
+  color: var(--color-text, var(--text, #d5dae4));
+  border-color: var(--color-border-strong, var(--border-strong, #343b49));
+}
+
+.vn-passphrase-reveal:focus-visible {
+  outline: 2px solid var(--color-accent, var(--accent, #7aa2f7));
+  outline-offset: 1px;
+}
+
+.vn-passphrase-reveal:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.vn-passphrase-hint,
+.vn-passphrase-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  min-height: 16px;
+}
+
+.vn-passphrase-hint {
+  color: var(--color-text-faint, var(--text-faint, #687182));
+}
+
+.vn-passphrase-error {
+  color: var(--color-danger, var(--danger, #f7768e));
+}
+
+.vn-passphrase-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.vn-passphrase-button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border, var(--border, #262b36));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text, var(--text, #d5dae4));
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.vn-passphrase-button:hover:not(:disabled) {
+  border-color: var(--color-border-strong, var(--border-strong, #343b49));
+  background: var(--color-surface-hover, var(--bg-hover, #222833));
+}
+
+.vn-passphrase-button:focus-visible {
+  outline: 2px solid var(--color-accent, var(--accent, #7aa2f7));
+  outline-offset: 1px;
+}
+
+.vn-passphrase-button.is-primary {
+  border-color: var(--color-accent, var(--accent, #7aa2f7));
+  background: var(--color-accent, var(--accent, #7aa2f7));
+  color: var(--color-on-accent, var(--bg, #13161b));
+  font-weight: 600;
+}
+
+.vn-passphrase-button.is-primary:hover:not(:disabled) {
+  background: var(--color-accent-strong, var(--accent-strong, #8fb3ff));
+  border-color: var(--color-accent-strong, var(--accent-strong, #8fb3ff));
+}
+
+.vn-passphrase-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

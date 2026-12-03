@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">vaultnote</string>
+    <string name="title_activity_main">vaultnote</string>
+    <string name="package_name">app.vaultnote</string>
+    <string name="custom_url_scheme">app.vaultnote</string>
+</resources>

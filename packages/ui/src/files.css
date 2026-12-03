@@ -1,0 +1,475 @@
+/*
+ * files.css - только элементы зоны files: фильтр, массовые действия,
+ * виртуализированное дерево, inline-создание, корзина.
+ * Токены только --color-*, базовая оболочка живёт в shell.css и не дублируется.
+ */
+
+.app .files-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-subtle);
+}
+
+.app .files-filter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-panel-raised) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.app .files-filter-input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.app .files-filter-input:focus-visible {
+  border-color: var(--color-focus);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.app .files-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.app .files-filter-clear:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+}
+
+.app .files-filter-clear:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.app .files-filter-count {
+  flex: 0 0 auto;
+  min-width: 18px;
+  text-align: right;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+/* ───────────────────────── массовые действия ───────────────────────── */
+
+.app .files-bulk {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-accent-soft) 55%, transparent);
+}
+
+.app .files-bulk-count {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.app .files-bulk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.app .files-bulk-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.app .files-bulk-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.app .files-bulk-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app .files-bulk-button:disabled:hover {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.app .files-bulk-button.is-danger:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.app .files-bulk-button:focus-visible,
+.app .files-bulk-clear:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.app .files-bulk-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.app .files-bulk-clear:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+}
+
+/* ───────────────────────── дерево ───────────────────────── */
+
+.app .files-tree-scroll {
+  --files-row-height: 26px;
+  position: relative;
+}
+
+.app .files-tree {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .files-tree-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .files-tree-row > .tree-item,
+.app .files-tree-row > .files-inline {
+  height: 100%;
+}
+
+.app .files-tree-scroll .tree-row {
+  height: 100%;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.app .files-tree .tree-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .files-tree .tree-count,
+.app .files-tree .tree-lock {
+  flex: 0 0 auto;
+}
+
+/*
+ * Выделение - не то же, что открытая заметка: открытая строка залита акцентом,
+ * выделенная получает метку слева. Два состояния не спорят.
+ */
+.app .sidebar .tree-item.files-selected {
+  background: color-mix(in srgb, var(--color-panel-raised) 72%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+.app .sidebar .tree-item.files-selected .tree-row {
+  background: transparent;
+}
+
+.app .sidebar .tree-item.files-drop {
+  background: var(--color-accent-soft);
+  outline: 1px dashed var(--color-accent);
+  outline-offset: -1px;
+}
+
+.app .files-tree-scroll.is-root-drop {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* ───────────────────────── inline-создание ───────────────────────── */
+
+.app .files-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 6px 0 calc(6px + var(--depth, 0) * 12px);
+}
+
+.app .files-inline-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc(var(--files-row-height, 26px) - 6px);
+  padding: 0 6px;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: var(--color-panel-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.app .files-inline-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.app .files-inline.is-error .files-inline-input {
+  border-color: var(--color-danger);
+}
+
+.app .files-inline-busy {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: files-inline-spin 700ms linear infinite;
+}
+
+@keyframes files-inline-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ───────────────────────── пустые состояния ───────────────────────── */
+
+.app .files-empty {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 10px;
+  padding: 16px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.app .files-empty-mark {
+  color: var(--color-accent);
+}
+
+.app .files-empty .files-empty-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}.app .files-empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.app .files-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* ───────────────────────── корзина ───────────────────────── */
+
+.app .files-dialog.is-wide {
+  width: min(560px, 100%);
+}
+
+.app .files-dialog .shell-field select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-panel-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.app .files-dialog .shell-field select:focus-visible {
+  border-color: var(--color-focus);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.app .files-trash-note code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.app .files-trash-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.app .files-trash-status.is-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-danger);
+}
+
+.app .files-trash-count {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+}
+
+.app .files-trash-list {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.app .files-trash-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app .files-trash-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--color-text-subtle);
+}
+
+.app .files-trash-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app .files-trash-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .files-trash-meta {
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+.app .files-trash-restore {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 9px;
+}
+
+.app .files-trash-restore:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* ───────────────────────── мобильный ───────────────────────── */
+
+@media (max-width: 900px) {
+  .app .files-tree-scroll {
+    --files-row-height: 44px;
+  }
+
+  .app .files-filter-row {
+    padding: 8px;
+  }
+
+  .app .files-filter-input {
+    height: 40px;
+  }
+
+  .app .files-filter-clear,
+  .app .files-bulk-clear {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .app .files-bulk-button {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .app .files-bulk-clear {
+    margin-left: 0;
+  }
+
+  .app .files-inline-input {
+    font-size: 13px;
+  }
+
+  .app .files-empty-actions .primary-button,
+  .app .files-empty-actions .ghost-button {
+    min-height: 44px;
+  }
+
+  .app .files-trash-restore {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .files-bulk-button,
+  .app .files-bulk-clear,
+  .app .files-filter-clear {
+    transition: none;
+  }
+
+  .app .files-inline-busy {
+    animation: none;
+  }
+}

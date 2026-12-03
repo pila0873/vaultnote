@@ -1,0 +1,549 @@
+/* features/documents — стили просмотрщиков. Префикс vn-doc / vn-pdf / vn-xlsx / vn-docx.
+   Внешние переменные (--surface, --text, --border, --accent) подхватываются, если
+   оболочка их задаёт; иначе используются нейтральные значения. */
+
+.vn-doc-root {
+  --vn-surface: var(--surface, #ffffff);
+  --vn-surface-2: var(--surface-2, #f6f8fa);
+  --vn-fg: var(--text, #1f2328);
+  --vn-muted: var(--text-muted, #57606a);
+  --vn-border: var(--border, #d0d7de);
+  --vn-accent: var(--accent, #0b6bcb);
+  --vn-danger: var(--danger, #c62828);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--vn-surface);
+  color: var(--vn-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .vn-doc-root {
+    --vn-surface: var(--surface, #1e1f22);
+    --vn-surface-2: var(--surface-2, #26282c);
+    --vn-fg: var(--text, #e6e6e6);
+    --vn-muted: var(--text-muted, #a0a4ab);
+    --vn-border: var(--border, #3a3d42);
+    --vn-accent: var(--accent, #6aa9ff);
+  }
+}
+
+.vn-doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--vn-border);
+  background: var(--vn-surface-2);
+  flex: 0 0 auto;
+}
+
+.vn-doc-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vn-doc-name {
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vn-doc-badge {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--vn-border);
+  color: var(--vn-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vn-doc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.vn-doc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── общие контролы ─────────────────────────────────────────────────── */
+
+.vn-doc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--vn-border);
+  background: var(--vn-surface);
+  flex: 0 0 auto;
+}
+
+.vn-doc-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vn-doc-button {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--vn-border);
+  background: var(--vn-surface-2);
+  color: var(--vn-fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vn-doc-button:hover:not(:disabled) {
+  border-color: var(--vn-accent);
+}
+
+.vn-doc-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vn-doc-button-primary {
+  background: var(--vn-accent);
+  border-color: var(--vn-accent);
+  color: #fff;
+}
+
+.vn-doc-input {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--vn-border);
+  background: var(--vn-surface);
+  color: var(--vn-fg);
+  min-width: 180px;
+}
+
+.vn-doc-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--vn-accent) 40%, transparent);
+  outline-offset: -1px;
+}
+
+.vn-doc-hint {
+  font-size: 12px;
+  color: var(--vn-muted);
+}
+
+.vn-doc-hint-error {
+  color: var(--vn-danger);
+}
+
+.vn-doc-zoom {
+  font-size: 12px;
+  min-width: 44px;
+  text-align: center;
+  color: var(--vn-muted);
+}
+
+.vn-doc-message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  color: var(--vn-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.vn-doc-message-error strong {
+  color: var(--vn-danger);
+}
+
+/* ── pdf ────────────────────────────────────────────────────────────── */
+
+.vn-pdf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.vn-pdf-draft {
+  background: color-mix(in srgb, var(--vn-accent) 8%, var(--vn-surface));
+}
+
+.vn-pdf-colors {
+  display: flex;
+  gap: 4px;
+}
+
+.vn-pdf-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--vn-border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.vn-pdf-color.is-active {
+  outline: 2px solid var(--vn-fg);
+  outline-offset: 1px;
+}
+
+.vn-pdf-comment-input {
+  min-width: 220px;
+}
+
+.vn-pdf-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.vn-pdf-pages {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: var(--vn-surface-2);
+}
+
+.vn-pdf-page {
+  position: relative;
+  flex: 0 0 auto;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --user-unit: 1;
+  --min-font-size: 1;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+}
+
+.vn-pdf-canvas {
+  display: block;
+}
+
+.vn-pdf-page-number {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.vn-pdf-page-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-size: 12px;
+  color: var(--vn-danger);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.vn-pdf-annotations {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.vn-pdf-annotation {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+
+.vn-pdf-annotation-highlight {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.vn-pdf-annotation-comment {
+  border: 1px dashed #ef6c00;
+  background: rgba(239, 108, 0, 0.12);
+}
+
+.vn-pdf-annotation-ink {
+  border-bottom: 2px solid #5e35b1;
+}
+
+/* Text layer: подмножество pdf_viewer.css, нужное для выделения и поиска. */
+
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer ::selection {
+  background: rgba(11, 107, 203, 0.28);
+  color: transparent;
+}
+
+.textLayer .vn-pdf-hit {
+  background: rgba(255, 213, 79, 0.65);
+  border-radius: 2px;
+}
+
+.textLayer .vn-pdf-hit-active {
+  background: rgba(255, 152, 0, 0.85);
+  box-shadow: 0 0 0 1px rgba(230, 81, 0, 0.9);
+}
+
+.vn-pdf-sidebar {
+  flex: 0 0 260px;
+  border-left: 1px solid var(--vn-border);
+  overflow: auto;
+  padding: 10px;
+  background: var(--vn-surface);
+}
+
+.vn-pdf-sidebar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.vn-pdf-annotations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vn-pdf-annotation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid var(--vn-border);
+  border-radius: 6px;
+  padding: 4px 4px 4px 8px;
+}
+
+.vn-pdf-annotation-jump {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+}
+
+.vn-pdf-annotation-text {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* ── docx ───────────────────────────────────────────────────────────── */
+
+.vn-docx {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--vn-surface-2);
+  padding: 16px;
+}
+
+.vn-docx-frame {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  border: 1px solid var(--vn-border);
+  border-radius: 6px;
+  background: #fff;
+  color-scheme: light;
+}
+
+/* ── xlsx ───────────────────────────────────────────────────────────── */
+
+.vn-xlsx {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.vn-xlsx-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--vn-border);
+  background: var(--vn-surface-2);
+  flex: 0 0 auto;
+}
+
+.vn-xlsx-tab {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--vn-border);
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  background: transparent;
+  color: var(--vn-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vn-xlsx-tab.is-active {
+  background: var(--vn-surface);
+  color: var(--vn-fg);
+  font-weight: 600;
+}
+
+.vn-xlsx-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--vn-surface);
+}
+
+.vn-xlsx-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vn-xlsx-table th,
+.vn-xlsx-table td {
+  border-right: 1px solid var(--vn-border);
+  border-bottom: 1px solid var(--vn-border);
+  padding: 3px 8px;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.vn-xlsx-table td.is-number {
+  text-align: right;
+}
+
+.vn-xlsx-table td.is-boolean {
+  text-align: center;
+  color: var(--vn-muted);
+}
+
+.vn-xlsx-col-head,
+.vn-xlsx-row-head {
+  position: sticky;
+  z-index: 2;
+  background: var(--vn-surface-2);
+  color: var(--vn-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.vn-xlsx-col-head {
+  top: 0;
+}
+
+.vn-xlsx-row-head {
+  left: 0;
+  text-align: right;
+}
+
+.vn-xlsx-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: var(--vn-surface-2);
+}
+
+.vn-xlsx-formula {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.vn-xlsx-formula-badge {
+  font-size: 10px;
+  font-style: italic;
+  color: var(--vn-accent);
+}
+
+.vn-xlsx-status {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-top: 1px solid var(--vn-border);
+  font-size: 11px;
+  color: var(--vn-muted);
+  background: var(--vn-surface-2);
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vaultnote",
+  "version": "1.0.0",
+  "identifier": "app.vaultnote.desktop",
+  "build": {
+    "frontendDist": "../../../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm --prefix ../.. run dev",
+    "beforeBuildCommand": "npm --prefix ../.. run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "vaultnote",
+        "width": 1280,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "pila0873",
+    "copyright": "Copyright © 2026 pila0873",
+    "category": "Productivity",
+    "shortDescription": "Local-first notes, graph, calendar and documents",
+    "longDescription": "vaultnote is a local-first knowledge base with Markdown notes, links, tags, graph, documents, calendar and optional GitHub sync.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
