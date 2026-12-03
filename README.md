@@ -32,7 +32,11 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 
 ### Android
 
-Соберите debug APK:
+Скачайте подписанный APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.0/vaultnote-1.0.0.apk):
+
+`vaultnote-1.0.0.apk` (minSdk 26, targetSdk 37)
+
+Или соберите debug APK:
 
 ```powershell
 npm ci
