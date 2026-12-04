@@ -23,6 +23,9 @@ export interface FilterQuery {
   active: boolean;
 }
 
+/** Ручной порядок: путь родителя -> список путей детей в нужном порядке. */
+export type ManualOrder = Record<string, string[]>;
+
 export interface BuildRowsInput {
   nodes: VaultNode[];
   sort: SortState;
@@ -31,6 +34,18 @@ export interface BuildRowsInput {
   query: string;
   tagsByPath: Map<string, Set<string>>;
   draft: CreateDraft | null;
+  order?: ManualOrder;
+}
+
+function orderIndex(order: ManualOrder | undefined): Map<string, number> {
+  const index = new Map<string, number>();
+  if (!order) return index;
+  for (const list of Object.values(order)) {
+    list.forEach((path, position) => {
+      if (!index.has(path)) index.set(path, position);
+    });
+  }
+  return index;
 }
 
 /** Русские склонения: 1 заметка, 2 заметки, 5 заметок; 1 тег, 2 тега, 5 тегов. */
@@ -69,8 +84,21 @@ export function sortNodes(
   nodes: VaultNode[],
   sort: SortState,
   mtime: Map<string, number>,
+  index: Map<string, number> = new Map(),
 ): VaultNode[] {
   const next = [...nodes].sort((a, b) => {
+    if (sort.by === 'manual') {
+      // Ручной порядок не группирует папки сверху: папку можно поставить
+      // ниже заметки, если так удобнее.
+      const ai = index.get(a.path);
+      const bi = index.get(b.path);
+      if (ai !== undefined || bi !== undefined) {
+        const left = ai ?? Number.MAX_SAFE_INTEGER;
+        const right = bi ?? Number.MAX_SAFE_INTEGER;
+        if (left !== right) return left - right;
+      }
+      return a.name.localeCompare(b.name, 'ru', { numeric: true, sensitivity: 'base' });
+    }
     if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
     if (sort.by === 'name') {
       const byName = a.name.localeCompare(b.name, 'ru', {
@@ -85,7 +113,7 @@ export function sortNodes(
     return sort.dir === 'asc' ? byTime : -byTime;
   });
   return next.map((node) =>
-    node.children ? { ...node, children: sortNodes(node.children, sort, mtime) } : node,
+    node.children ? { ...node, children: sortNodes(node.children, sort, mtime, index) } : node,
   );
 }
 
@@ -122,11 +150,12 @@ function collect(
   query: FilterQuery,
   input: BuildRowsInput,
   collapsed: Set<string>,
+  index: Map<string, number>,
 ): Collected {
   const rows: TreeRow[] = [];
   let matched = false;
 
-  for (const node of sortNodes(nodes, input.sort, input.mtime)) {
+  for (const node of sortNodes(nodes, input.sort, input.mtime, index)) {
     if (node.isDir) {
       const selfHit =
         !query.active ||
@@ -135,7 +164,15 @@ function collect(
       const needChildren =
         hasChildren && (query.active || forced || !collapsed.has(node.path));
       const child = needChildren
-        ? collect(node.children ?? [], depth + 1, forced || selfHit, query, input, collapsed)
+        ? collect(
+            node.children ?? [],
+            depth + 1,
+            forced || selfHit,
+            query,
+            input,
+            collapsed,
+            index,
+          )
         : { rows: [], matched: false };
       const include = forced || !query.active || selfHit || child.matched;
       if (!include) continue;
@@ -164,7 +201,8 @@ function collect(
 export function buildRows(input: BuildRowsInput): TreeRow[] {
   const query = parseFilter(input.query);
   const collapsed = new Set(input.collapsed);
-  const { rows } = collect(input.nodes, 0, false, query, input, collapsed);
+  const positions = orderIndex(input.order);
+  const { rows } = collect(input.nodes, 0, false, query, input, collapsed, positions);
 
   if (!input.draft) return rows;
 

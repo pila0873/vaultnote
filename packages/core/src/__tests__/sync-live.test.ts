@@ -8,7 +8,7 @@ import {
 
 // Живой тест против реального приватного репозитория.
 // Запускается только при наличии env:
-//   LIVE_GITHUB_TOKEN=... LIVE_GITHUB_REPO=owner/private-vault
+//   LIVE_GITHUB_TOKEN=... LIVE_GITHUB_REPO=pila0873/SyncGit
 // По умолчанию скипается, чтобы CI не ходил в сеть.
 
 const TOKEN = process.env.LIVE_GITHUB_TOKEN;

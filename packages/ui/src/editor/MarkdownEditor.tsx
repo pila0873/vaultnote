@@ -218,6 +218,48 @@ function insertBlock(view: EditorView, text: string): void {
   view.focus();
 }
 
+/**
+ * Вставка фото из буфера и перетаскиванием: файл уходит в attachments/,
+ * в текст попадает относительная ссылка. Асинхронно, поэтому курсор
+ * фиксируется на момент начала импорта.
+ */
+async function importImageFiles(view: EditorView, files: File[]): Promise<void> {
+  for (const file of files) {
+    const path = await useAppStore.getState().importPhoto(file);
+    if (!path) continue;
+    const alt = file.name.replace(/\.[^.]+$/, '') || 'фото';
+    const insert = `![${alt}](${path})`;
+    const { from, to } = view.state.selection.main;
+    view.dispatch({
+      changes: { from, to, insert },
+      selection: EditorSelection.cursor(from + insert.length),
+      scrollIntoView: true,
+    });
+  }
+}
+
+function imageFilesOf(list: FileList | null | undefined): File[] {
+  if (!list) return [];
+  return Array.from(list).filter((file) => file.type.startsWith('image/'));
+}
+
+const imageDropHandler = EditorView.domEventHandlers({
+  paste(event, view) {
+    const images = imageFilesOf(event.clipboardData?.files);
+    if (images.length === 0) return false;
+    event.preventDefault();
+    void importImageFiles(view, images);
+    return true;
+  },
+  drop(event, view) {
+    const images = imageFilesOf(event.dataTransfer?.files);
+    if (images.length === 0) return false;
+    event.preventDefault();
+    void importImageFiles(view, images);
+    return true;
+  },
+});
+
 export const MarkdownEditor = forwardRef<EditorHandle, MarkdownEditorProps>(function MarkdownEditor(
   { value, fontSize, onChange, onOpenLink, onSelectionChange },
   ref,
@@ -363,6 +405,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, MarkdownEditorProps>(func
           editorAttributes,
           vaultnoteSyntax,
           EditorView.lineWrapping,
+          imageDropHandler,
           themeCompartment.current.of(fontTheme(initialFontSize.current)),
           autocompletion({ override: [wikilinkSource], icons: false }),
           markdownHighlights((target) => onOpenRef.current(target)),

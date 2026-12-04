@@ -663,3 +663,46 @@
     transition: none;
   }
 }
+
+/* ───────────────────────── containment ───────────────────────── */
+
+/* Длинные ссылки, base64 и слова без пробелов не должны растягивать панель:
+   переносим внутри контейнера, а не за его границей. */
+.markdown-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-body img,
+.markdown-body video,
+.markdown-body svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body img.is-missing {
+  display: inline-block;
+  min-height: 36px;
+  padding: 10px;
+  border: 1px dashed var(--color-border, var(--border));
+  border-radius: 6px;
+}
+
+.markdown-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown-body pre code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.tb-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

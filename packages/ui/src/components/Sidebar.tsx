@@ -29,11 +29,14 @@ import { ContextMenu, type MenuItem } from './ContextMenu';
 import { RenameDialog } from './Dialogs';
 import {
   BookmarkIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   CloseIcon,
   CollapseIcon,
   CopyIcon,
   FolderIcon,
   FolderPlusIcon,
+  GraphIcon,
   LockIcon,
   NoteIcon,
   NotePlusIcon,
@@ -119,11 +122,14 @@ export function Sidebar() {
   const setSidebarTab = useAppStore((s) => s.setSidebarTab);
   const sort = useAppStore((s) => s.sort);
   const setSort = useAppStore((s) => s.setSort);
+  const order = useAppStore((s) => s.order);
+  const moveInOrder = useAppStore((s) => s.moveInOrder);
   const collapsed = useAppStore((s) => s.collapsed);
   const toggleFolder = useAppStore((s) => s.toggleFolder);
   const collapseAll = useAppStore((s) => s.collapseAll);
   const createNote = useAppStore((s) => s.createNote);
   const createFolder = useAppStore((s) => s.createFolder);
+  const createCanvas = useAppStore((s) => s.createCanvas);
   const renamePath = useAppStore((s) => s.renamePath);
   const bookmarks = useAppStore((s) => s.bookmarks);
   const toggleBookmark = useAppStore((s) => s.toggleBookmark);
@@ -174,8 +180,9 @@ export function Sidebar() {
         query: deferredFilter,
         tagsByPath,
         draft,
+        order,
       }),
-    [tree, sort, mtimeByPath, collapsed, deferredFilter, tagsByPath, draft],
+    [tree, sort, mtimeByPath, collapsed, deferredFilter, tagsByPath, draft, order],
   );
 
   const allPaths = useMemo(() => collectPaths(tree), [tree]);
@@ -213,6 +220,11 @@ export function Sidebar() {
         { divider: true, label: '' },
         { label: 'По дате, старые', onSelect: () => setSort({ by: 'modified', dir: 'asc' }) },
         { label: 'По дате, новые', onSelect: () => setSort({ by: 'modified', dir: 'desc' }) },
+        { divider: true, label: '' },
+        {
+          label: 'Вручную (своя очередь)',
+          onSelect: () => setSort({ by: 'manual', dir: 'asc' }),
+        },
       ],
     });
   };
@@ -421,6 +433,13 @@ export function Sidebar() {
           icon: <FolderPlusIcon size={13} />,
           onSelect: () => beginCreate('folder', node.path),
         },
+        {
+          label: 'Новый холст',
+          icon: <GraphIcon size={13} />,
+          onSelect: () => {
+            void createCanvas(node.path);
+          },
+        },
       );
     } else {
       items.push({
@@ -475,6 +494,16 @@ export function Sidebar() {
         onSelect: () => startMove([node.path]),
       },
       {
+        label: 'Выше в списке',
+        icon: <ChevronUpIcon size={13} />,
+        onSelect: () => moveInOrder(node.path, 'up'),
+      },
+      {
+        label: 'Ниже в списке',
+        icon: <ChevronDownIcon size={13} />,
+        onSelect: () => moveInOrder(node.path, 'down'),
+      },
+      {
         label: 'Переименовать',
         onSelect: () => setRenameTarget(node),
       },
@@ -507,6 +536,7 @@ export function Sidebar() {
   };
 
   const filterActive = deferredFilter.trim().length > 0;
+  const sortLabel = sort.by === 'name' ? 'Имя' : sort.by === 'manual' ? 'Вручную' : 'Дата';
   const rootEmpty = tree.length === 0 && !draft;
   const filterEmpty = !rootEmpty && rows.length === 0 && !draft;
 
@@ -551,9 +581,18 @@ export function Sidebar() {
             </button>
             <button
               type="button"
+              className="tool-button"
+              title="Новый холст"
+              aria-label="Новый холст"
+              onClick={() => void createCanvas(targetDir)}
+            >
+              <GraphIcon size={15} />
+            </button>
+            <button
+              type="button"
               className={`tool-button tool-sort${menu?.kind === 'sort' ? ' is-open' : ''}`}
               title="Сортировка"
-              aria-label={`Сортировка: ${sort.by === 'name' ? 'Имя' : 'Дата'}, ${
+              aria-label={`Сортировка: ${sortLabel}, ${
                 sort.dir === 'asc' ? 'по возрастанию' : 'по убыванию'
               }`}
               aria-haspopup="menu"
@@ -561,9 +600,7 @@ export function Sidebar() {
               onClick={(event) => openSortMenu(event.currentTarget)}
             >
               {sort.dir === 'asc' ? <SortAscIcon size={15} /> : <SortDescIcon size={15} />}
-              <span className="tool-sort-label">
-                {sort.by === 'name' ? 'Имя' : 'Дата'}
-              </span>
+              <span className="tool-sort-label">{sortLabel}</span>
             </button>
             <span className="tool-spacer" />
             <button

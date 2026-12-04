@@ -1,6 +1,6 @@
 // DocumentService — MVP: чтение PDF/DOCX/XLSX и sidecar-аннотации PDF.
 //
-// Инварианты:
+// Инварианты (docs/CONTRACTS.md §1, §11):
 //   * доступ к файлам — только через Platform.storage (ядро не знает про fs/tauri);
 //   * все пути относительные, POSIX-разделители, без ведущего слеша;
 //   * ошибки ввода — VaultError с кодом.
@@ -38,6 +38,7 @@ const KIND_BY_EXTENSION: Record<string, DocKind> = {
   xlsx: 'xlsx',
   md: 'md',
   markdown: 'md',
+  canvas: 'canvas',
 };
 
 /** Классификация по расширению. Не бросает: неизвестное — 'unknown'. */

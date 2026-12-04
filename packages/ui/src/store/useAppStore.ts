@@ -24,7 +24,7 @@ import { createTauriPlatform, isTauri } from '../platform/tauri';
 export type EditorMode = 'split' | 'edit' | 'preview';
 export type MainView = 'editor' | 'graph' | 'calendar';
 export type SidebarTab = 'files' | 'search' | 'bookmarks';
-export type SortBy = 'name' | 'modified';
+export type SortBy = 'name' | 'modified' | 'manual';
 export type SortDir = 'asc' | 'desc';
 
 export type ThemeId =
@@ -86,6 +86,7 @@ const SETTINGS_KEY = 'vaultnote.settings.v1';
 const BOOKMARKS_KEY = 'vaultnote.bookmarks.v1';
 const COLLAPSED_KEY = 'vaultnote.collapsed.v1';
 const SORT_KEY = 'vaultnote.sort.v1';
+const ORDER_KEY = 'vaultnote.order.v1';
 const SAVE_DEBOUNCE_MS = 400;
 const VAULT_ROOT_KEY = 'vaultnote.vaultRoot';
 
@@ -137,7 +138,8 @@ function loadSort(): SortState {
   try {
     const raw = localStorage.getItem(SORT_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<SortState>) : null;
-    const by = parsed?.by === 'modified' ? 'modified' : 'name';
+    const by =
+      parsed?.by === 'modified' || parsed?.by === 'manual' ? parsed.by : 'name';
     const dir = parsed?.dir === 'desc' ? 'desc' : 'asc';
     return { by, dir };
   } catch {
@@ -151,6 +153,51 @@ function persistSort(sort: SortState): void {
   } catch {
     // private mode
   }
+}
+
+export type ManualOrder = Record<string, string[]>;
+
+function loadOrder(): ManualOrder {
+  try {
+    const raw = localStorage.getItem(ORDER_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: ManualOrder = {};
+    for (const [parent, list] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!Array.isArray(list)) continue;
+      out[parent] = list.filter((item): item is string => typeof item === 'string');
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function persistOrder(order: ManualOrder): void {
+  try {
+    localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+  } catch {
+    // private mode
+  }
+}
+
+function childrenOf(nodes: VaultNode[], parent: string): VaultNode[] {
+  if (!parent) return nodes;
+  for (const node of nodes) {
+    if (node.path === parent) return node.children ?? [];
+    if (node.children) {
+      const hit = childrenOf(node.children, parent);
+      if (hit.length > 0) return hit;
+    }
+  }
+  return [];
+}
+
+function parentOf(path: string): string {
+  const parts = path.split('/');
+  parts.pop();
+  return parts.join('/');
 }
 
 /**
@@ -274,6 +321,7 @@ interface AppState {
   sidebarTab: SidebarTab;
   collapsed: string[];
   sort: SortState;
+  order: ManualOrder;
   bookmarks: string[];
   locked: Record<string, boolean>;
   passphrasePrompt: PassphrasePrompt | null;
@@ -299,10 +347,13 @@ interface AppState {
 
   setSidebarTab(tab: SidebarTab): void;
   setSort(sort: SortState): void;
+  moveInOrder(path: string, direction: 'up' | 'down'): void;
   toggleFolder(path: string): void;
   collapseAll(): void;
   createNote(parent?: string, name?: string): Promise<string | null>;
   createFolder(parent?: string, name?: string): Promise<string | null>;
+  createCanvas(parent?: string, name?: string): Promise<string | null>;
+  importPhoto(file: File): Promise<string | null>;
   renamePath(path: string, nextName: string): Promise<void>;
   deletePath(path: string): Promise<void>;
   toggleBookmark(path: string): void;
@@ -355,6 +406,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   sidebarTab: 'files',
   collapsed: loadCollapsed(),
   sort: loadSort(),
+  order: loadOrder(),
   bookmarks: loadBookmarks(),
   locked: {},
   passphrasePrompt: null,
@@ -447,6 +499,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     });
 
     // Бинарные документы (pdf/docx/xlsx) не читаем как текст — их открывает DocumentRouter.
+    // Canvas — JSON, поэтому читаем как текст и отдаём холсту.
     let kind: DocKind = 'md';
     try {
       kind = core.documents.kindOf(path);
@@ -454,7 +507,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       kind = 'md';
     }
 
-    if (kind === 'md' && state.contents[path] === undefined) {
+    if ((kind === 'md' || kind === 'canvas') && state.contents[path] === undefined) {
       try {
         const text = await core.vault.read(path);
         if (isEncryptedMarkdown(text)) {
@@ -662,6 +715,97 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ sort });
   },
 
+  /**
+   * Ручной порядок: сдвигает запись на строку выше/ниже среди соседей.
+   * Соседи вне сохранённого списка подставляются по алфавиту, поэтому
+   * первое нажатие всегда двигает то, что видно на экране.
+   */
+  moveInOrder(path: string, direction: 'up' | 'down'): void {
+    const state = get();
+    if (!path) return;
+    const parent = parentOf(path);
+    const siblings = childrenOf(state.tree, parent)
+      .map((node) => node.path)
+      .sort((a, b) => a.localeCompare(b, 'ru', { numeric: true, sensitivity: 'base' }));
+
+    const saved = state.order[parent] ?? [];
+    const ordered = [
+      ...saved.filter((item) => siblings.includes(item)),
+      ...siblings.filter((item) => !saved.includes(item)),
+    ];
+
+    const index = ordered.indexOf(path);
+    if (index === -1) return;
+    const next = direction === 'up' ? index - 1 : index + 1;
+    if (next < 0 || next >= ordered.length) return;
+
+    const swapped = [...ordered];
+    [swapped[index], swapped[next]] = [swapped[next], swapped[index]];
+
+    const order = { ...state.order, [parent]: swapped };
+    const sort: SortState = { by: 'manual', dir: 'asc' };
+    persistOrder(order);
+    persistSort(sort);
+    set({ order, sort });
+  },
+
+  /**
+   * Импорт фото: кладёт байты в attachments/ и возвращает путь для markdown.
+   * Имя делается безопасным (без пробелов и кириллицы) и не перезаписывает
+   * существующий файл — при совпадении добавляется суффикс.
+   */
+  async importPhoto(file: File): Promise<string | null> {
+    const platform = get().platform;
+    if (!platform) return null;
+
+    const dot = file.name.lastIndexOf('.');
+    const rawExt = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : '';
+    const ext = /^(png|jpe?g|gif|webp|avif|svg|bmp)$/.test(rawExt) ? rawExt : 'png';
+    const baseRaw = dot > 0 ? file.name.slice(0, dot) : file.name;
+    const slug =
+      baseRaw
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40) || 'photo';
+
+    let buffer: ArrayBuffer;
+    try {
+      buffer = await file.arrayBuffer();
+    } catch (error) {
+      get().setNotice(
+        error instanceof Error ? error.message : String(error),
+        'error',
+      );
+      return null;
+    }
+
+    try {
+      await platform.storage.mkdir('attachments');
+    } catch {
+      // Папка уже существует — mkdir не идемпотентен на всех адаптерах.
+    }
+
+    for (let attempt = 1; attempt <= 50; attempt += 1) {
+      const name = attempt === 1 ? `${slug}.${ext}` : `${slug}-${attempt}.${ext}`;
+      const path = `attachments/${name}`;
+      const exists = await platform.storage.stat(path).catch(() => null);
+      if (exists) continue;
+      try {
+        await platform.storage.writeBinary(path, new Uint8Array(buffer));
+        await get().refreshTree();
+        return path;
+      } catch (error) {
+        get().setNotice(
+          error instanceof Error ? error.message : String(error),
+          'error',
+        );
+        return null;
+      }
+    }
+    return null;
+  },
+
   toggleFolder(path: string): void {
     set((state) => {
       const next = state.collapsed.includes(path)
@@ -732,16 +876,36 @@ export const useAppStore = create<AppState>()((set, get) => ({
     return path;
   },
 
-  async renamePath(path: string, nextName: string): Promise<void> {
-    const core = get().core;
+  async createCanvas(parent = '', name = 'Canvas'): Promise<string | null> {
+    const platform = get().platform;
+    if (!platform) return null;
+    const dir = parent.replace(/\/+$/, '');
+    const base = dir ? `${dir}/` : '';
+    const clean = name.trim().replace(/\.canvas$/i, '') || 'Canvas';
+    const empty = JSON.stringify({ nodes: [], edges: [] }, null, 2);
+    for (let index = 1; index <= 100; index += 1) {
+      const path = `${base}${clean}${index === 1 ? '' : ` ${index}`}.canvas`;
+      const exists = await platform.storage.stat(path).catch(() => null);
+      if (exists) continue;
+      await platform.storage.writeText(path, empty);
+      await get().refreshTree();
+      await get().openNote(path);
+      return path;
+    }
+    return null;
+  },
+
+  async renamePath(path: string, nextName: string): Promise<void> {    const core = get().core;
     if (!core) return;
     const parts = path.split('/');
     const oldName = parts.pop() ?? path;
     const parent = parts.join('/');
     const isMarkdown = /\.md$/i.test(oldName);
+    const isCanvas = /\.canvas$/i.test(oldName);
     let name = nextName.trim();
     if (!name) return;
     if (isMarkdown && !/\.md$/i.test(name)) name += '.md';
+    if (isCanvas && !/\.canvas$/i.test(name)) name += '.canvas';
     const target = parent ? `${parent}/${name}` : name;
     if (target === path) return;
 

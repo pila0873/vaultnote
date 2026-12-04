@@ -188,7 +188,7 @@ export interface CapacitorStorageOptions {
 /**
  * Файловый адаптер поверх @capacitor/filesystem.
  * Все операции идут в `Directory.Data` — каталог приложения, недоступный другим
- * приложениям и удаляемый при удалении приложения. Это платформенное ограничение.
+ * приложениям и удаляемый при удалении приложения (зафиксировано в TASKS M4).
  */
 export class CapacitorStorageAdapter implements StorageAdapter {
   readonly kind = 'capacitor' as const;

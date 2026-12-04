@@ -1,6 +1,6 @@
 {
   "name": "vaultnote",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Local-first Obsidian analog: markdown vault, graph, docs, calendar, sync, Android",

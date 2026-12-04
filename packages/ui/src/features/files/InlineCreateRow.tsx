@@ -25,8 +25,12 @@ export function InlineCreateRow({ kind, depth, onCommit, onCancel }: InlineCreat
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      // Каретка в конце: select() на Android ставит выделение, из-за которого
+      // первый же символ стирает имя целиком.
+      input.setSelectionRange(input.value.length, input.value.length);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);

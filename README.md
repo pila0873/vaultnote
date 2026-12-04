@@ -16,6 +16,9 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 - **Шифрование**: AES-GCM для заметки целиком или выделенного фрагмента.
 - **Синхронизация**: GitHub-провайдер для приватного репозитория, плюс заготовки для своего сервера и облаков.
 - **Темы**: 5 пресетов, включая светлый.
+- **Canvas**: холсты Obsidian-формата (.canvas) — карточки, заметки, связи, масштаб.
+- **Фото**: импорт в `attachments/`, вставка из буфера и drag-and-drop.
+- **Порядок в файлах**: ручная очередь («Выше/Ниже»), папки ниже заметок.
 - **Android**: Capacitor-оболочка, локальный vault, уведомления, share.
 
 ![calendar](docs/screenshots/calendar-mobile.png)
@@ -26,15 +29,15 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 
 Скачайте установщик из [Releases](https://github.com/pila0873/vaultnote/releases):
 
-`vaultnote_1.0.0_x64-setup.exe`
+`vaultnote_1.0.1_x64-setup.exe`
 
 Установка не требует прав администратора (current user).
 
 ### Android
 
-Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.0/vaultnote-1.0.0-universal.apk):
+Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.1/vaultnote-1.0.1-universal.apk):
 
-`vaultnote-1.0.0-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
+`vaultnote-1.0.1-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
 
 Или соберите debug APK:
 
@@ -47,6 +50,8 @@ npm run sync
 ```
 
 APK: `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Для сборки под Android нужен JDK 21 (Capacitor 9); Gradle ищет его по `JAVA_HOME`.
 
 ## Сборка из исходников
 
@@ -62,7 +67,7 @@ Desktop:
 ```powershell
 cd apps/desktop
 npx tauri build
-# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.0_x64-setup.exe
+# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.1_x64-setup.exe
 ```
 
 Dev-режим:

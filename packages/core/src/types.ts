@@ -197,7 +197,7 @@ export interface SearchService {
 
 // ─────────────────────────────── documents ────────────────────────────
 
-export type DocKind = 'pdf' | 'docx' | 'xlsx' | 'md' | 'unknown';
+export type DocKind = 'pdf' | 'docx' | 'xlsx' | 'md' | 'canvas' | 'unknown';
 
 export interface PdfAnnotation {
   id: string;

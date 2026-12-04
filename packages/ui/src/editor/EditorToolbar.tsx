@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { EditorHandle } from './MarkdownEditor';
+import { useAppStore } from '../store/useAppStore';
 import './editor.css';
 
 export interface EditorToolbarProps {
@@ -243,6 +244,7 @@ export function EditorToolbar({
   const railRef = useRef<HTMLDivElement | null>(null);
   const rowRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [wrapped, setWrapped] = useState(false);
   const [visibleIds, setVisibleIds] = useState<string[]>([]);
@@ -260,9 +262,18 @@ export function EditorToolbar({
   };
 
   const insertImage = () => {
-    if (!editor) return;
-    const alt = editor.getSelection() || 'изображение';
-    editor.replaceSelection(`![${alt}](путь/к/файлу)`);
+    fileRef.current?.click();
+  };
+
+  const insertPhotoFiles = async (files: FileList | File[] | null) => {
+    if (!editor || !files) return;
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith('image/')) continue;
+      const path = await useAppStore.getState().importPhoto(file);
+      if (!path) return;
+      const alt = file.name.replace(/\.[^.]+$/, '') || 'фото';
+      editor.insertBlock(`![${alt}](${path})`);
+    }
   };
 
   const insertCodeBlock = () => {
@@ -703,6 +714,22 @@ export function EditorToolbar({
       role="toolbar"
       aria-label="Форматирование Markdown"
     >
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="tb-file-input"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => {
+          const picked = event.currentTarget.files
+            ? Array.from(event.currentTarget.files)
+            : [];
+          event.currentTarget.value = '';
+          void insertPhotoFiles(picked);
+        }}
+      />
       <div className="tb-row" ref={rowRef}>
         {shown.map((group, index) => (
           <span key={group.id} className="tb-group" role="group" aria-label={group.ariaLabel}>

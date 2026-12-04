@@ -1,54 +1,88 @@
-# Архитектура
+# Архитектура vaultnote
 
-vaultnote состоит из переносимого ядра, общего React UI и двух оболочек: Tauri для Windows и Capacitor для Android.
+Аналог Obsidian: local-first vault, Markdown, граф, ссылки/теги, встроенные плагины,
+документы Office/PDF (MVP), календарь, sync (GitHub primary), Android.
 
-## Слои
+## Стек (зафиксирован)
+
+| Слой | Технология | Почему |
+|---|---|---|
+| Ядро | TypeScript (`packages/core`) | Один код для desktop и Android |
+| UI | React 19 + Vite + CodeMirror 6 + Zustand | Быстрый редактор, общий для оболочек |
+| Граф | d3-force + Canvas/WebGL (sigma при >5k) | Масштабируемость |
+| Индекс | SQLite WASM (`sql.js`), fallback in-memory | Переносимо, без нативных бинарников |
+| Desktop | Tauri 2 (Rust-шелл, тонкий) | Малый размер, нативные FS/уведомления |
+| Android | Capacitor 6 + Gradle | **NDK нет** → Capacitor дешевле Tauri-mobile |
+
+> Важно: Android-сборка идёт через Capacitor, потому что в окружении нет Android NDK
+> и Rust-таргетов под Android. Desktop — Tauri (MSVC-таргет установлен).
+
+## Структура репозитория
+
+```
+vaultnote/
+├── package.json            # единый набор зависимостей (monorepo-lite)
+├── vite.config.ts          # сборка UI в dist/
+├── index.html
+├── tsconfig.json
+├── packages/
+│   ├── core/src/           # ядро: vault, index, graph, search, docs, calendar, sync
+│   └── ui/src/             # React UI + platform-адаптеры
+├── apps/
+│   ├── desktop/src-tauri/  # Tauri 2 шелл + Rust-команды FS
+│   └── mobile/             # Capacitor + android/
+├── docs/                   # контракты, доска, QA
+└── dist/                   # артефакт сборки UI (общий для обеих оболочек)
+```
+
+## Поток данных
 
 ```
 Platform (Tauri / Capacitor / browser)
         │  StorageAdapter + NotificationAdapter
         ▼
-CoreAPI
-├── VaultService        файлы и дерево vault
-├── IndexService        ссылки, теги, заголовки, backlinks
-├── GraphService        локальный и полный граф
-├── SearchService       полнотекстовый поиск
-├── DocumentService     PDF / DOCX / XLSX
-├── CalendarService     события, ICS, напоминания
-└── SyncService         GitHub, own-server, облака
+CoreAPI ── VaultService ──► IndexService ──► GraphService / SearchService
+        ├── DocumentService (pdf/docx/xlsx)
+        ├── CalendarService (local + ICS + Google/CalDAV)
+        └── SyncService (GitHub primary + stubs)
         │  EventBus
         ▼
-React UI: файлы, редактор, граф, календарь, документы, настройки
+UI (React): explorer, editor, backlinks, tags, graph, documents, calendar, settings
 ```
 
-## Инварианты
+Ключевые инварианты:
+1. Ядро не импортирует React и не трогает ОС напрямую.
+2. UI не импортирует `fs`/`@tauri-apps/api`/`@capacitor/*` — только `Platform`.
+3. `.vault/index.sqlite` — **кэш**, источник истины — файлы. Удаление → пересборка.
 
-1. Ядро не импортирует React и не обращается к ОС напрямую.
-2. UI не использует `fs`, `@tauri-apps/api` или `@capacitor/*` напрямую, только `Platform`.
-3. Vault это обычная папка с Markdown. Индекс является кэшем и пересобирается.
-4. Все пути внутри vault относительные, POSIX-разделители.
-5. Ошибки ввода возвращаются как `VaultError` с кодом.
+## Платформенные адаптеры
 
-## Платформы
-
-- **Tauri**: Rust-команды для файлов, диалогов и внешних приложений.
-- **Capacitor**: app-private storage, локальные уведомления, share, file-opener.
-- **browser**: in-memory адаптер для разработки и тестов.
-
-## Документы
-
-- PDF: pdf.js, аннотации в sidecar JSON.
-- DOCX: mammoth, просмотр HTML.
-- XLSX: ExcelJS, значения и формулы.
+| Адаптер | Файл | Владелец |
+|---|---|---|
+| browser (mock) | `packages/ui/src/platform/browser.ts` | ui-agent |
+| tauri | `packages/ui/src/platform/tauri.ts` + `apps/desktop/src-tauri` | core-agent |
+| capacitor | `packages/ui/src/platform/capacitor.ts` | android-qa-agent |
 
 ## Синхронизация
 
-Файловый уровень, без CRDT. GitHub-провайдер читает и пишет через REST Contents API. Конфликты разрешаются конфликт-копиями. Подробности в [SYNC.md](SYNC.md).
+- **GitHub (primary):** приватный репозиторий, REST Contents API, PAT.
+  Pull = обход дерева + `GET contents`, push = `PUT contents` (коммит на файл/батч).
+- **own-server:** заглушка с рабочим интерфейсом и UI-формой.
+- **google-drive / dropbox:** заглушки.
+- Конфликты v1: файл-уровень, `name.conflict-<timestamp>.md`, без CRDT.
 
-## Шифрование
+## Документы — скоуп MVP
 
-AES-GCM-256, ключ из PBKDF2-SHA256. Шифруется заметка целиком или отдельный фрагмент. Пароль не сохраняется. Подробности в [CRYPTO.md](CRYPTO.md).
+| Формат | Чтение | Редактирование |
+|---|---|---|
+| PDF | pdf.js, поиск, выделение | аннотации (sidecar JSON) |
+| DOCX | mammoth/docx-preview | нет (escape hatch: внешнее приложение) |
+| XLSX | ExcelJS, значения + формулы как текст | нет в v1 (фаза 5) |
 
-## Стек
+## Не-цели v1
 
-TypeScript, React 19, Vite, CodeMirror 6, d3-force, SQLite WASM, Tauri 2, Capacitor 9.
+- Полноценный WYSIWYG DOCX.
+- Редактирование PDF-текста с reflow.
+- CRDT/live-collab.
+- Сторонние плагины (только встроенные).
+- Синхронизация через собственный сервер (только заглушка).

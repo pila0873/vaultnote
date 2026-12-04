@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocus } from './useModalFocus';
@@ -52,20 +52,12 @@ export function RenameDialog({ path, initialName, onCancel, onRename }: RenameDi
   const [value, setValue] = useState(initialName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, []);
+  const selectedOnce = useRef(false);
 
   const submit = async () => {
     const next = value.trim();
     if (!next) {
-      setError('РРјСЏ РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј.');
+      setError('Имя не может быть пустым.');
       return;
     }
     setBusy(true);
@@ -80,16 +72,16 @@ export function RenameDialog({ path, initialName, onCancel, onRename }: RenameDi
 
   return (
     <DialogShell
-      title="РџРµСЂРµРёРјРµРЅРѕРІР°С‚СЊ"
+      title="Переименовать"
       labelledBy="rename-dialog-title"
       onCancel={onCancel}
       footer={
         <>
           <button type="button" className="ghost-button" onClick={onCancel} disabled={busy}>
-            РћС‚РјРµРЅР°
+            Отмена
           </button>
           <button type="button" className="primary-button" onClick={() => void submit()} disabled={busy}>
-            {busy ? 'РЎРѕС…СЂР°РЅСЏРµРјвЂ¦' : 'РџРµСЂРµРёРјРµРЅРѕРІР°С‚СЊ'}
+            {busy ? 'Сохраняем…' : 'Переименовать'}
           </button>
         </>
       }
@@ -102,12 +94,24 @@ export function RenameDialog({ path, initialName, onCancel, onRename }: RenameDi
         }}
       >
         <label className="shell-field">
-          <span>РќРѕРІРѕРµ РёРјСЏ</span>
+          <span>Новое имя</span>
           <input
-            ref={inputRef}
+            data-autofocus
             value={value}
             onChange={(event) => setValue(event.target.value)}
             disabled={busy}
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            onFocus={(event) => {
+              // Выделяем имя, но не расширение: каретка остаётся на месте,
+              // и ввод не перескакивает через точку.
+              if (selectedOnce.current) return;
+              selectedOnce.current = true;
+              const dot = value.lastIndexOf('.');
+              const end = dot > 0 ? dot : value.length;
+              event.currentTarget.setSelectionRange(0, end);
+            }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'rename-dialog-error' : undefined}
           />
@@ -133,7 +137,7 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   body,
-  confirmLabel = 'РЈРґР°Р»РёС‚СЊ',
+  confirmLabel = 'Удалить',
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -165,7 +169,7 @@ export function ConfirmDialog({
             disabled={busy}
             data-autofocus
           >
-            РћС‚РјРµРЅР°
+            Отмена
           </button>
           <button
             type="button"
@@ -173,7 +177,7 @@ export function ConfirmDialog({
             onClick={() => void submit()}
             disabled={busy}
           >
-            {busy ? 'РЈРґР°Р»СЏРµРјвЂ¦' : confirmLabel}
+            {busy ? 'Удаляем…' : confirmLabel}
           </button>
         </>
       }

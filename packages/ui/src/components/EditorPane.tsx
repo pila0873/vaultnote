@@ -11,6 +11,10 @@ const DocumentRouter = lazy(() =>
   import('../features/documents').then((m) => ({ default: m.DocumentRouter })),
 );
 
+const CanvasView = lazy(() =>
+  import('../features/canvas').then((m) => ({ default: m.CanvasView })),
+);
+
 const SPLIT_KEY = 'vaultnote.editor.split';
 const SPLIT_MIN = 0.22;
 const SPLIT_MAX = 0.78;
@@ -229,6 +233,28 @@ export function EditorPane() {
           }
         >
           <DocumentRouter path={activePath} platform={platform} documents={core.documents} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (docKind === 'canvas') {
+    return (
+      <div className="editor-pane document-pane">
+        <Suspense
+          fallback={
+            <div className="empty-state">
+              <p className="muted">Открываем холст…</p>
+            </div>
+          }
+        >
+          <CanvasView
+            path={activePath}
+            text={text}
+            notes={notes}
+            onChange={(next) => setContent(activePath, next)}
+            onOpenNote={(target) => void openNote(target)}
+          />
         </Suspense>
       </div>
     );
