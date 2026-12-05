@@ -178,7 +178,7 @@ export function Header() {
           className="icon-button topbar-theme"
           title={`Сменить тему: ${nextTheme}`}
           aria-label={`Сменить тему на ${nextTheme}`}
-          onClick={() => updateSettings({ theme: nextTheme })}
+          onClick={() => updateSettings({ theme: nextTheme, activeTheme: null })}
         >
           <ThemeIcon size={16} />
         </button>

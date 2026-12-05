@@ -11,6 +11,7 @@ import { Sidebar } from './components/Sidebar';
 import { Tabs } from './components/Tabs';
 import { MarkIcon, NotePlusIcon, PlusIcon } from './components/icons';
 import { noteFolder, useAppStore } from './store/useAppStore';
+import { applyCustomPalette } from './store/useAppStore';
 import { requestInlineCreate } from './features/files/createRequest';
 import './shell.css';
 
@@ -83,9 +84,13 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = settings.theme;
+    const custom = settings.activeTheme
+      ? settings.customThemes.find((item) => item.id === settings.activeTheme) ?? null
+      : null;
+    root.dataset.theme = custom?.base ?? settings.theme;
+    applyCustomPalette(custom);
     root.style.setProperty('--editor-font-size', `${settings.fontSize}px`);
-  }, [settings.theme, settings.fontSize]);
+  }, [settings]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

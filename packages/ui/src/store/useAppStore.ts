@@ -80,6 +80,66 @@ export interface Settings {
   fontSize: number;
   graphDepth: number;
   graphTags: boolean;
+  customThemes: CustomTheme[];
+  /** id активной своей раскраски; null — используется пресет theme. */
+  activeTheme: string | null;
+}
+
+export interface CustomTheme {
+  id: string;
+  name: string;
+  base: ThemeId;
+  scheme: 'dark' | 'light';
+  colors: {
+    appBg: string;
+    sidebarBg: string;
+    panelBg: string;
+    editorBg: string;
+    text: string;
+    accent: string;
+    border: string;
+  };
+}
+
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+
+function hexOr(value: unknown, fallback: string): string {
+  return typeof value === 'string' && HEX_RE.test(value) ? value.toLowerCase() : fallback;
+}
+
+const DEFAULT_PALETTE: CustomTheme['colors'] = {
+  appBg: '#081919',
+  sidebarBg: '#16191e',
+  panelBg: '#223330',
+  editorBg: '#081919',
+  text: '#e6e4dc',
+  accent: '#75b69a',
+  border: '#4d524b',
+};
+
+export function normalizeCustomTheme(raw: unknown, index: number): CustomTheme | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Partial<CustomTheme>;
+  const colors = (value.colors ?? {}) as Partial<CustomTheme['colors']>;
+  const base: ThemeId =
+    typeof value.base === 'string' && (THEME_IDS as string[]).includes(value.base)
+      ? (value.base as ThemeId)
+      : 'field-log';
+  return {
+    id: typeof value.id === 'string' && value.id ? value.id : `custom-${index + 1}`,
+    name: typeof value.name === 'string' && value.name.trim() ? value.name.trim() : `Моя тема ${index + 1}`,
+    base,
+    scheme: value.scheme === 'light' ? 'light' : 'dark',
+    colors: {
+      appBg: hexOr(colors.appBg, DEFAULT_PALETTE.appBg),
+      sidebarBg: hexOr(colors.sidebarBg, DEFAULT_PALETTE.sidebarBg),
+      panelBg: hexOr(colors.panelBg, DEFAULT_PALETTE.panelBg),
+      editorBg: hexOr(colors.editorBg, DEFAULT_PALETTE.editorBg),
+      text: hexOr(colors.text, DEFAULT_PALETTE.text),
+      accent: hexOr(colors.accent, DEFAULT_PALETTE.accent),
+      border: hexOr(colors.border, DEFAULT_PALETTE.border),
+    },
+  };
 }
 
 const SETTINGS_KEY = 'vaultnote.settings.v1';
@@ -247,6 +307,8 @@ const DEFAULT_SETTINGS: Settings = {
   fontSize: 16,
   graphDepth: 2,
   graphTags: false,
+  customThemes: [],
+  activeTheme: null,
 };
 
 function loadSettings(): Settings {
@@ -254,15 +316,82 @@ function loadSettings(): Settings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<Settings>;
+    const customThemes = Array.isArray(parsed.customThemes)
+      ? parsed.customThemes
+          .map((item, index) => normalizeCustomTheme(item, index))
+          .filter((item): item is CustomTheme => item !== null)
+      : [];
+    const activeTheme =
+      typeof parsed.activeTheme === 'string' &&
+      customThemes.some((item) => item.id === parsed.activeTheme)
+        ? parsed.activeTheme
+        : null;
     return {
       theme: normalizeTheme(parsed.theme),
       fontSize: clampFontSize(parsed.fontSize),
       graphDepth: clampDepth(parsed.graphDepth),
       graphTags: Boolean(parsed.graphTags),
+      customThemes,
+      activeTheme,
     };
   } catch {
     return DEFAULT_SETTINGS;
   }
+}
+
+/**
+ * Накатывает свою раскраску поверх базового пресета. Неуказанные переменные
+ * остаются от пресета, поэтому тема не ломается при смене схемы.
+ */
+export function applyCustomPalette(theme: CustomTheme | null): void {
+  const root = document.documentElement;
+  const vars = [
+    '--color-app-bg',
+    '--color-sidebar-bg',
+    '--color-panel-bg',
+    '--color-panel-raised',
+    '--color-editor-bg',
+    '--color-text',
+    '--color-text-muted',
+    '--color-text-subtle',
+    '--color-border',
+    '--color-accent',
+    '--color-accent-hover',
+    '--color-accent-soft',
+    '--color-on-accent',
+    '--color-focus',
+  ];
+  if (!theme) {
+    for (const name of vars) root.style.removeProperty(name);
+    root.style.removeProperty('color-scheme');
+    root.removeAttribute('data-custom-theme');
+    return;
+  }
+  const c = theme.colors;
+  const dark = theme.scheme === 'dark';
+  const mix = (a: string, b: string, percent: number) =>
+    `color-mix(in srgb, ${a} ${percent}%, ${b})`;
+  const values: Record<string, string> = {
+    '--color-app-bg': c.appBg,
+    '--color-sidebar-bg': c.sidebarBg,
+    '--color-panel-bg': c.panelBg,
+    '--color-panel-raised': c.panelBg,
+    '--color-editor-bg': c.editorBg,
+    '--color-text': c.text,
+    '--color-text-muted': mix(c.text, c.appBg, 66),
+    '--color-text-subtle': mix(c.text, c.appBg, 46),
+    '--color-border': c.border,
+    '--color-accent': c.accent,
+    '--color-accent-hover': mix(c.accent, dark ? '#ffffff' : '#000000', 82),
+    '--color-accent-soft': mix(c.accent, c.panelBg, 22),
+    '--color-on-accent': dark ? c.appBg : '#ffffff',
+    '--color-focus': c.accent,
+  };
+  for (const [name, value] of Object.entries(values)) {
+    root.style.setProperty(name, value);
+  }
+  root.style.setProperty('color-scheme', theme.scheme);
+  root.dataset.customTheme = theme.id;
 }
 
 function clampFontSize(value: unknown): number {
