@@ -30,15 +30,15 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 
 Скачайте установщик из [Releases](https://github.com/pila0873/vaultnote/releases):
 
-`vaultnote_1.0.6_x64-setup.exe`
+`vaultnote_1.0.8_x64-setup.exe`
 
 Установка не требует прав администратора (current user).
 
 ### Android
 
-Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.6/vaultnote-1.0.6-universal.apk):
+Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.8/vaultnote-1.0.8-universal.apk):
 
-`vaultnote-1.0.6-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
+`vaultnote-1.0.8-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
 
 Или соберите debug APK:
 
@@ -68,7 +68,7 @@ Desktop:
 ```powershell
 cd apps/desktop
 npx tauri build
-# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.6_x64-setup.exe
+# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.8_x64-setup.exe
 ```
 
 Dev-режим:

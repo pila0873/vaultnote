@@ -182,6 +182,16 @@ export async function installUpdate(
     if (!url) throw new Error('В релизе нет APK для установки.');
     const { Directory, Filesystem } = await import('@capacitor/filesystem');
     const path = apkPath(info.version);
+    // downloadFile не создаёт вложенные папки на Android — готовим каталог сами.
+    try {
+      await Filesystem.mkdir({
+        path: 'updates',
+        directory: Directory.Cache,
+        recursive: true,
+      });
+    } catch {
+      // Каталог уже существует.
+    }
     const listener = await Filesystem.addListener('progress', (progress) => {
       const total = progress.contentLength > 0 ? progress.contentLength : null;
       onProgress({
