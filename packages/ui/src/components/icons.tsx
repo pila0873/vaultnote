@@ -327,6 +327,16 @@ export function ChevronUpIcon(props: IconProps) {
   );
 }
 
+export function UpdateIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M8 2.5v7" />
+      <path d="M5 6.5l3 3 3-3" />
+      <path d="M3 11v2.5h10V11" />
+    </Glyph>
+  );
+}
+
 export function MoreIcon(props: IconProps) {
   return (
     <Glyph {...props}>

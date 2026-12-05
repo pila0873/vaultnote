@@ -393,6 +393,8 @@ fn pick_folder_windows() -> Result<Option<String>, String> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(VaultState {
             root: Mutex::new(None),
         })

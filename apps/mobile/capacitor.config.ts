@@ -9,6 +9,13 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    // Нативный HTTP для fetch: GitHub API не отдаёт CORS-заголовки в WebView
+    // надёжно, а обновления и синхронизация должны работать на телефоне.
+    CapacitorHttp: {
+      enabled: true,
+    },
+  },
 };
 
 export default config;

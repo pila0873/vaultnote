@@ -25,6 +25,7 @@ import {
 } from '../features/files';
 import { moveNode, canMove, lockedWithin } from '../features/files/move';
 import { onInlineCreateRequest } from '../features/files/createRequest';
+import { UpdateButton } from '../features/updater';
 import { ContextMenu, type MenuItem } from './ContextMenu';
 import { RenameDialog } from './Dialogs';
 import {
@@ -741,6 +742,7 @@ export function Sidebar() {
             {tags.length} {plural(tags.length, ['тег', 'тега', 'тегов'])}
           </span>
         </div>
+        <UpdateButton />
         <button
           type="button"
           className="sidebar-close"

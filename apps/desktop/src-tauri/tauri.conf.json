@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "vaultnote",
-  "version": "1.0.2",
+  "version": "1.0.6",
   "identifier": "app.vaultnote.desktop",
   "build": {
     "frontendDist": "../../../dist",
@@ -24,9 +24,21 @@
       "csp": null
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBBOTZDNzVDOTlBNTEwRjkKUldUNUVLV1pYTWVXQ3JEWWkrTVpWaUd2VkZuZEphcExsS05nTzVmaEExUVFrT0RlbExWSlpDYnQK",
+      "endpoints": [
+        "https://github.com/pila0873/vaultnote/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
     "publisher": "pila0873",
     "copyright": "Copyright © 2026 pila0873",
     "category": "Productivity",

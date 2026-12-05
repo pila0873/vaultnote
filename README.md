@@ -20,6 +20,7 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 - **Фото**: импорт в `attachments/`, вставка из буфера и drag-and-drop.
 - **Порядок в файлах**: ручная очередь («Выше/Ниже»), папки ниже заметок.
 - **Android**: Capacitor-оболочка, локальный vault, уведомления, share.
+- **Автообновление**: кнопка в подвале сайдбара; Windows сам ставит подписанный установщик и перезапускается, Android скачивает APK и открывает системный установщик.
 
 ![calendar](docs/screenshots/calendar-mobile.png)
 
@@ -29,15 +30,15 @@ Local-first аналог Obsidian для Windows и Android: Markdown-замет
 
 Скачайте установщик из [Releases](https://github.com/pila0873/vaultnote/releases):
 
-`vaultnote_1.0.2_x64-setup.exe`
+`vaultnote_1.0.6_x64-setup.exe`
 
 Установка не требует прав администратора (current user).
 
 ### Android
 
-Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.2/vaultnote-1.0.2-universal.apk):
+Скачайте universal APK из [Releases](https://github.com/pila0873/vaultnote/releases/download/v1.0.6/vaultnote-1.0.6-universal.apk):
 
-`vaultnote-1.0.2-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
+`vaultnote-1.0.6-universal.apk` (minSdk 26, targetSdk 37, без ABI-сплитов, Android 8+)
 
 Или соберите debug APK:
 
@@ -67,7 +68,7 @@ Desktop:
 ```powershell
 cd apps/desktop
 npx tauri build
-# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.2_x64-setup.exe
+# установщик: src-tauri/target/release/bundle/nsis/vaultnote_1.0.6_x64-setup.exe
 ```
 
 Dev-режим:

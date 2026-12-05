@@ -42,4 +42,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Reminder accuracy: exact alarms. Declared, not granted-by-default on API 31+. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Автообновление: установка скачанного APK (пользователь подтверждает). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+    </queries>
 </manifest>

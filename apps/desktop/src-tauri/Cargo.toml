@@ -1,6 +1,6 @@
 [package]
 name = "vaultnote"
-version = "1.0.2"
+version = "1.0.6"
 description = "vaultnote desktop shell"
 authors = ["vaultnote"]
 edition = "2021"
@@ -11,6 +11,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
